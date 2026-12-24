@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CatatanQuu</string>
+    <string name="app_tagline">Catat segalanya, rapi seketika.</string>
+    <string name="widget_name">CatatanQuu Widget</string>
+    <string name="widget_description">Tampilkan ringkasan catatan terbaru atau disematkan dan pintasan + Catat.</string>
+</resources>

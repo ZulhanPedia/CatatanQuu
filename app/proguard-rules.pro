@@ -1,0 +1,5 @@
+-keepattributes Signature
+-keepattributes *Annotation*
+-keep class com.zulhanpedia.catatan.quu.data.model.** { *; }
+-keep class com.zulhanpedia.catatan.quu.data.local.** { *; }
+-keep class com.zulhanpedia.catatan.quu.data.backup.** { *; }

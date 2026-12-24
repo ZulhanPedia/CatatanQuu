@@ -1,0 +1,226 @@
+package com.zulhanpedia.catatan.quu.ui.main
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.chip.Chip
+import com.zulhanpedia.catatan.quu.BuildConfig
+import com.zulhanpedia.catatan.quu.data.local.CatatanDatabase
+import com.zulhanpedia.catatan.quu.data.model.CategoryCatalog
+import com.zulhanpedia.catatan.quu.data.prefs.AppPrefs
+import com.zulhanpedia.catatan.quu.data.update.GitHubUpdateChecker
+import com.zulhanpedia.catatan.quu.databinding.ActivityMainBinding
+import com.zulhanpedia.catatan.quu.ui.editor.NoteEditorActivity
+import com.zulhanpedia.catatan.quu.ui.lock.LockActivity
+import com.zulhanpedia.catatan.quu.ui.settings.SettingsActivity
+import com.zulhanpedia.catatan.quu.util.DateHelper
+import com.zulhanpedia.catatan.quu.util.ShareHelper
+import com.zulhanpedia.catatan.quu.widget.CatatanWidgetHelper
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var db: CatatanDatabase
+    private lateinit var prefs: AppPrefs
+    private lateinit var adapter: NoteAdapter
+
+    private var notesJob: Job? = null
+    private var currentSearch: String = ""
+    private var currentCategory: String = "Semua"
+    private var currentMonth: Int = 0 // 0 = semua
+    private var currentYear: Int = 0 // 0 = semua
+    private var isUnlockedThisSession = false
+    private var hasCheckedUpdate = false
+
+    private val lockLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            isUnlockedThisSession = true
+            checkUpdateOnce()
+        } else {
+            finish()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        db = CatatanDatabase.getInstance(this)
+        prefs = AppPrefs(this)
+
+        setupRecyclerView()
+        setupCategoryChips()
+        setupMonthSpinner()
+        observeYearsSpinner()
+        setupSearch()
+        setupActions()
+        observeNotes()
+
+        if (prefs.isAppLockEnabled && prefs.hasPin() && !isUnlockedThisSession) {
+            lockLauncher.launch(Intent(this, LockActivity::class.java))
+        } else {
+            isUnlockedThisSession = true
+            checkUpdateOnce()
+        }
+    }
+
+    private fun setupRecyclerView() {
+        adapter = NoteAdapter(
+            onClick = { note ->
+                startActivity(
+                    Intent(this, NoteEditorActivity::class.java)
+                        .putExtra(NoteEditorActivity.EXTRA_NOTE_ID, note.id)
+                )
+            },
+            onTogglePin = { note ->
+                lifecycleScope.launch {
+                    db.noteDao().setPinned(note.id, !note.isPinned)
+                    CatatanWidgetHelper.requestRefresh(this@MainActivity)
+                }
+            },
+            onShare = { note ->
+                ShareHelper.shareNote(this, note)
+            },
+            onDelete = { note ->
+                AlertDialog.Builder(this)
+                    .setTitle("Hapus Catatan")
+                    .setMessage("Hapus \"${note.title}\"?")
+                    .setPositiveButton("Hapus") { _, _ ->
+                        lifecycleScope.launch {
+                            db.noteDao().delete(note)
+                            CatatanWidgetHelper.requestRefresh(this@MainActivity)
+                        }
+                    }
+                    .setNegativeButton("Batal", null)
+                    .show()
+            }
+        )
+        binding.rvNotes.layoutManager = LinearLayoutManager(this)
+        binding.rvNotes.adapter = adapter
+    }
+
+    private fun setupCategoryChips() {
+        val categories = listOf("Semua") + CategoryCatalog.ALL.map { it.name }
+        binding.chipGroupFilter.removeAllViews()
+        categories.forEach { name ->
+            val chip = Chip(this).apply {
+                text = name
+                isCheckable = true
+                isChecked = name == currentCategory
+                setOnClickListener {
+                    currentCategory = name
+                    observeNotes()
+                }
+            }
+            binding.chipGroupFilter.addView(chip)
+        }
+    }
+
+    private fun setupMonthSpinner() {
+        val months = listOf("Semua Bulan") + DateHelper.MONTHS_ID
+        val monthAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, months)
+        binding.spinnerMonth.adapter = monthAdapter
+        binding.spinnerMonth.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                currentMonth = position
+                observeNotes()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+    }
+
+    private fun observeYearsSpinner() {
+        lifecycleScope.launch {
+            db.noteDao().observeAvailableYears().collectLatest { yearsFromDb ->
+                val currentYearInt = DateHelper.todayTriple().third
+                val allYears = (yearsFromDb + currentYearInt).distinct().sortedDescending()
+                val labels = listOf("Semua Tahun") + allYears.map { it.toString() }
+                val yearAdapter = ArrayAdapter(
+                    this@MainActivity,
+                    android.R.layout.simple_spinner_dropdown_item,
+                    labels
+                )
+                binding.spinnerYear.adapter = yearAdapter
+                binding.spinnerYear.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                        currentYear = if (position == 0) 0 else allYears[position - 1]
+                        observeNotes()
+                    }
+
+                    override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+                }
+            }
+        }
+    }
+
+    private fun setupSearch() {
+        binding.etSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                currentSearch = s?.toString()?.trim() ?: ""
+                observeNotes()
+            }
+        })
+    }
+
+    private fun setupActions() {
+        binding.fabAddNote.setOnClickListener {
+            startActivity(Intent(this, NoteEditorActivity::class.java))
+        }
+        binding.btnSettings.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+    }
+
+    private fun observeNotes() {
+        notesJob?.cancel()
+        notesJob = lifecycleScope.launch {
+            db.noteDao().observeFilteredNotes(
+                search = currentSearch,
+                category = currentCategory,
+                month = currentMonth,
+                year = currentYear
+            ).collectLatest { list ->
+                adapter.submitList(list)
+                binding.tvEmptyState.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+                binding.tvNoteCount.text = "${list.size} catatan"
+            }
+        }
+    }
+
+    private fun checkUpdateOnce() {
+        if (hasCheckedUpdate) return
+        hasCheckedUpdate = true
+        lifecycleScope.launch {
+            val info = GitHubUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME) ?: return@launch
+            if (info.isUpdateAvailable && !isFinishing) {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Update Baru Tersedia (${info.latestTag})")
+                    .setMessage(info.changelog)
+                    .setPositiveButton("Update / Unduh") { _, _ ->
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)))
+                    }
+                    .setNegativeButton("Nanti", null)
+                    .show()
+            }
+        }
+    }
+}

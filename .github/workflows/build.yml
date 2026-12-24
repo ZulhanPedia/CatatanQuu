@@ -1,0 +1,88 @@
+name: Build CatatanQuu APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Cek & Decode Keystore Permanen (KEYSTORE_BASE64)
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > app/catatanquu-release.jks
+            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
+            echo "=== Permanent Keystore SHA-1 (untuk Google Cloud Console) ==="
+            keytool -list -v -keystore app/catatanquu-release.jks -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" | grep -E "SHA1|SHA256" || true
+          else
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secrets KEYSTORE_BASE64 belum diisi. Build sementara memakai debug keystore."
+          fi
+
+      - name: Build Signed Release APK (Keystore Permanen)
+        if: steps.keystore.outputs.has_keystore == 'true'
+        env:
+          KEYSTORE_FILE: catatanquu-release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --stacktrace
+
+      - name: Build Debug APK (Fallback jika Secrets belum diisi)
+        if: steps.keystore.outputs.has_keystore != 'true'
+        run: gradle assembleDebug --stacktrace
+
+      - name: Siapkan File APK
+        run: |
+          mkdir -p dist
+          if [ "${{ steps.keystore.outputs.has_keystore }}" = "true" ]; then
+            cp app/build/outputs/apk/release/app-release.apk dist/CatatanQuu.apk
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk dist/CatatanQuu.apk
+          fi
+
+      - name: Hapus Keystore sementara dari runner
+        if: always()
+        run: rm -f app/catatanquu-release.jks
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatatanQuu-APK
+          path: dist/CatatanQuu.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release (saat push tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/CatatanQuu.apk
+          generate_release_notes: true
