@@ -9,7 +9,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.zulhanpedia.catatan.quu.R
 import com.zulhanpedia.catatan.quu.data.local.CatatanDatabase
-import com.zulhanpedia.catatan.quu.ui.editor.NoteEditorActivity
+import com.zulhanpedia.catatan.quu.data.prefs.AppPrefs
 import com.zulhanpedia.catatan.quu.ui.main.MainActivity
 import com.zulhanpedia.catatan.quu.util.DateHelper
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +17,33 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class CatatanWidgetProvider : AppWidgetProvider() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        val action = intent.action
+        if (action == ACTION_PREV_NOTE || action == ACTION_NEXT_NOTE) {
+            val pendingResult = goAsync()
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val notes = CatatanDatabase.getInstance(context).noteDao().getAllNotes()
+                    if (notes.isNotEmpty()) {
+                        val prefs = AppPrefs(context)
+                        val currentIndex = notes.indexOfFirst { it.id == prefs.widgetNoteId }
+                            .let { if (it >= 0) it else 0 }
+                        val nextIndex = if (action == ACTION_NEXT_NOTE) {
+                            (currentIndex + 1) % notes.size
+                        } else {
+                            (currentIndex - 1 + notes.size) % notes.size
+                        }
+                        prefs.widgetNoteId = notes[nextIndex].id
+                    }
+                    CatatanWidgetHelper.requestRefresh(context)
+                } finally {
+                    pendingResult.finish()
+                }
+            }
+        }
+    }
 
     override fun onUpdate(
         context: Context,
@@ -26,9 +53,15 @@ class CatatanWidgetProvider : AppWidgetProvider() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val notes = CatatanDatabase.getInstance(context)
-                    .noteDao()
-                    .getTopNotesForWidget(limit = 2)
+                val notes = CatatanDatabase.getInstance(context).noteDao().getAllNotes()
+                val prefs = AppPrefs(context)
+
+                val selectedIndex = if (notes.isEmpty()) {
+                    -1
+                } else {
+                    val idx = notes.indexOfFirst { it.id == prefs.widgetNoteId }
+                    if (idx >= 0) idx else 0.also { prefs.widgetNoteId = notes[0].id }
+                }
 
                 for (appWidgetId in appWidgetIds) {
                     val views = RemoteViews(context.packageName, R.layout.widget_catatan)
@@ -36,7 +69,7 @@ class CatatanWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.tvWidgetTitle, context.getString(R.string.app_name))
                     views.setTextViewText(R.id.tvWidgetDate, DateHelper.formatTodayHeader())
 
-                    // Ketuk area header untuk membuka MainActivity
+                    // Ketuk header untuk membuka aplikasi utama
                     val openAppIntent = Intent(context, MainActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                     }
@@ -46,55 +79,68 @@ class CatatanWidgetProvider : AppWidgetProvider() {
                         openAppIntent,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
-                    views.setOnClickPendingIntent(R.id.widgetRoot, openAppPending)
+                    views.setOnClickPendingIntent(R.id.layoutWidgetHeader, openAppPending)
 
-                    // Tombol + Catat langsung membuka NoteEditorActivity baru
-                    val addNoteIntent = Intent(context, NoteEditorActivity::class.java).apply {
+                    // Tombol + Catat membuka overlay tambah catatan baru di atas Home Screen
+                    val addOverlayIntent = Intent(context, WidgetQuickEditActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        putExtra(WidgetQuickEditActivity.EXTRA_NOTE_ID, 0L)
                     }
-                    val addNotePending = PendingIntent.getActivity(
+                    val addOverlayPending = PendingIntent.getActivity(
                         context,
                         1,
-                        addNoteIntent,
+                        addOverlayIntent,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
-                    views.setOnClickPendingIntent(R.id.btnWidgetAdd, addNotePending)
+                    views.setOnClickPendingIntent(R.id.btnWidgetAdd, addOverlayPending)
+                    views.setOnClickPendingIntent(R.id.layoutWidgetEmpty, addOverlayPending)
 
-                    if (notes.isEmpty()) {
+                    if (notes.isEmpty() || selectedIndex < 0) {
                         views.setViewVisibility(R.id.layoutWidgetEmpty, View.VISIBLE)
-                        views.setViewVisibility(R.id.layoutWidgetNote1, View.GONE)
-                        views.setViewVisibility(R.id.layoutWidgetNote2, View.GONE)
+                        views.setViewVisibility(R.id.layoutWidgetNote, View.GONE)
+                        views.setViewVisibility(R.id.btnWidgetEdit, View.GONE)
                     } else {
+                        val note = notes[selectedIndex]
                         views.setViewVisibility(R.id.layoutWidgetEmpty, View.GONE)
+                        views.setViewVisibility(R.id.layoutWidgetNote, View.VISIBLE)
+                        views.setViewVisibility(R.id.btnWidgetEdit, View.VISIBLE)
 
-                        val first = notes[0]
-                        views.setViewVisibility(R.id.layoutWidgetNote1, View.VISIBLE)
-                        val pinPrefix1 = if (first.isPinned) "[Pin] " else ""
-                        views.setTextViewText(R.id.tvWidgetNote1Title, pinPrefix1 + first.title)
+                        val pinPrefix = if (note.isPinned) "[Pin] " else ""
+                        views.setTextViewText(R.id.tvWidgetNoteTitle, pinPrefix + note.title)
                         views.setTextViewText(
-                            R.id.tvWidgetNote1Meta,
-                            DateHelper.formatShort(first.day, first.month, first.year)
+                            R.id.tvWidgetNoteMeta,
+                            DateHelper.formatShort(note.day, note.month, note.year)
                         )
-                        views.setOnClickPendingIntent(
-                            R.id.layoutWidgetNote1,
-                            noteClickIntent(context, first.id, 10)
-                        )
+                        views.setTextViewText(R.id.tvWidgetNoteBody, note.getWidgetBodyText())
 
-                        if (notes.size >= 2) {
-                            val second = notes[1]
-                            views.setViewVisibility(R.id.layoutWidgetNote2, View.VISIBLE)
-                            val pinPrefix2 = if (second.isPinned) "[Pin] " else ""
-                            views.setTextViewText(R.id.tvWidgetNote2Title, pinPrefix2 + second.title)
-                            views.setTextViewText(
-                                R.id.tvWidgetNote2Meta,
-                                DateHelper.formatShort(second.day, second.month, second.year)
+                        // Ketuk tombol Edit atau area isi catatan untuk membuka overlay edit cepat
+                        val editOverlayIntent = Intent(context, WidgetQuickEditActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            putExtra(WidgetQuickEditActivity.EXTRA_NOTE_ID, note.id)
+                        }
+                        val editOverlayPending = PendingIntent.getActivity(
+                            context,
+                            20 + appWidgetId,
+                            editOverlayIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                        views.setOnClickPendingIntent(R.id.btnWidgetEdit, editOverlayPending)
+                        views.setOnClickPendingIntent(R.id.layoutWidgetNote, editOverlayPending)
+
+                        // Navigasi ganti catatan jika jumlah > 1
+                        if (notes.size > 1) {
+                            views.setViewVisibility(R.id.layoutWidgetPager, View.VISIBLE)
+                            views.setTextViewText(R.id.tvWidgetCounter, "${selectedIndex + 1}/${notes.size}")
+                            views.setOnClickPendingIntent(
+                                R.id.btnWidgetPrev,
+                                broadcastIntent(context, ACTION_PREV_NOTE, 100 + appWidgetId)
                             )
                             views.setOnClickPendingIntent(
-                                R.id.layoutWidgetNote2,
-                                noteClickIntent(context, second.id, 11)
+                                R.id.btnWidgetNext,
+                                broadcastIntent(context, ACTION_NEXT_NOTE, 200 + appWidgetId)
                             )
                         } else {
-                            views.setViewVisibility(R.id.layoutWidgetNote2, View.GONE)
+                            views.setViewVisibility(R.id.layoutWidgetPager, View.GONE)
                         }
                     }
 
@@ -106,16 +152,20 @@ class CatatanWidgetProvider : AppWidgetProvider() {
         }
     }
 
-    private fun noteClickIntent(context: Context, noteId: Long, requestCode: Int): PendingIntent {
-        val intent = Intent(context, NoteEditorActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(NoteEditorActivity.EXTRA_NOTE_ID, noteId)
+    private fun broadcastIntent(context: Context, actionName: String, requestCode: Int): PendingIntent {
+        val intent = Intent(context, CatatanWidgetProvider::class.java).apply {
+            action = actionName
         }
-        return PendingIntent.getActivity(
+        return PendingIntent.getBroadcast(
             context,
             requestCode,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+    }
+
+    companion object {
+        const val ACTION_PREV_NOTE = "com.zulhanpedia.catatan.quu.ACTION_WIDGET_PREV"
+        const val ACTION_NEXT_NOTE = "com.zulhanpedia.catatan.quu.ACTION_WIDGET_NEXT"
     }
 }

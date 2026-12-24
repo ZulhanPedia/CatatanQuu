@@ -42,12 +42,23 @@
             android:launchMode="singleTop"
             android:theme="@style/Theme.CatatanQuu" />
 
+        <activity
+            android:name=".widget.WidgetQuickEditActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/Theme.CatatanQuu.Overlay"
+            android:windowSoftInputMode="adjustResize" />
+
         <receiver
             android:name=".widget.CatatanWidgetProvider"
             android:exported="true"
             android:label="@string/widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.zulhanpedia.catatan.quu.ACTION_WIDGET_PREV" />
+                <action android:name="com.zulhanpedia.catatan.quu.ACTION_WIDGET_NEXT" />
             </intent-filter>
 
             <meta-data

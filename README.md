@@ -13,7 +13,7 @@ Aplikasi catatan Android Native berbasis **Kotlin** dengan package name `com.zul
 - Salin & bagikan cepat ke **WhatsApp / aplikasi lain**
 - **Backup & Restore 1-klik** ke Google Drive `appDataFolder` (`catatanquu_backup.json`)
 - **Deteksi Update Otomatis** dari GitHub Releases (`ZulhanPedia/CatatanQuu`)
-- **Widget Home Screen** responsif dengan pintasan `+ Catat`
+- **Widget Home Screen** menampilkan 1 catatan utuh agar terbaca jelas dengan tombol `<` / `>` dan **overlay edit langsung** di atas Home Screen
 
 ## Build Otomatis & Update Tanpa Hapus Aplikasi (Keystore Permanen)
 Tambahkan 4 **Repository Secrets** di GitHub (`Settings > Secrets and variables > Actions`):

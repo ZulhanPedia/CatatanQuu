@@ -26,6 +26,10 @@ class AppPrefs(context: Context) {
         get() = prefs.getString(KEY_GOOGLE_EMAIL, null)
         set(value) = prefs.edit().putString(KEY_GOOGLE_EMAIL, value).apply()
 
+    var widgetNoteId: Long
+        get() = prefs.getLong(KEY_WIDGET_NOTE_ID, 0L)
+        set(value) = prefs.edit().putLong(KEY_WIDGET_NOTE_ID, value).apply()
+
     fun setPin(pin: String) {
         prefs.edit().putString(KEY_PIN_HASH, sha256(pin)).apply()
     }
@@ -57,5 +61,6 @@ class AppPrefs(context: Context) {
         private const val KEY_PIN_HASH = "pin_hash"
         private const val KEY_LAST_BACKUP_TIME = "last_backup_time"
         private const val KEY_GOOGLE_EMAIL = "google_account_email"
+        private const val KEY_WIDGET_NOTE_ID = "widget_note_id"
     }
 }

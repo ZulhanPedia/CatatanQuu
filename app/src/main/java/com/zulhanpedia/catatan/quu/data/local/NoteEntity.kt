@@ -49,4 +49,20 @@ data class NoteEntity(
             content.trim().ifEmpty { "Tidak ada isi catatan" }
         }
     }
+
+    fun getWidgetBodyText(): String {
+        return if (isChecklist) {
+            val items = getChecklistItems()
+            if (items.isEmpty()) "Daftar centang masih kosong."
+            else {
+                items.joinToString("\n") { item ->
+                    val box = if (item.checked) "☑" else "☐"
+                    val d = item.formattedDate()
+                    if (d != null) "$box $d — ${item.text}" else "$box ${item.text}"
+                }
+            }
+        } else {
+            content.trim().ifEmpty { "Belum ada isi. Ketuk Edit untuk menulis." }
+        }
+    }
 }

@@ -47,6 +47,19 @@ jobs:
             echo "::warning::Secrets KEYSTORE_BASE64 belum diisi. Build sementara memakai debug keystore."
           fi
 
+      - name: Tentukan Versi Aplikasi Otomatis
+        id: version
+        run: |
+          BASE_CODE=$((100 + ${{ github.run_number }}))
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VER_NAME="${GITHUB_REF_NAME#v}"
+          else
+            VER_NAME="1.1.${{ github.run_number }}"
+          fi
+          echo "code=$BASE_CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$VER_NAME" >> "$GITHUB_OUTPUT"
+          echo "Membangun CatatanQuu v$VER_NAME (versionCode=$BASE_CODE)"
+
       - name: Build Signed Release APK (Keystore Permanen)
         if: steps.keystore.outputs.has_keystore == 'true'
         env:
@@ -54,10 +67,15 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          APP_VERSION_CODE: ${{ steps.version.outputs.code }}
+          APP_VERSION_NAME: ${{ steps.version.outputs.name }}
         run: gradle assembleRelease --stacktrace
 
       - name: Build Debug APK (Fallback jika Secrets belum diisi)
         if: steps.keystore.outputs.has_keystore != 'true'
+        env:
+          APP_VERSION_CODE: ${{ steps.version.outputs.code }}
+          APP_VERSION_NAME: ${{ steps.version.outputs.name }}
         run: gradle assembleDebug --stacktrace
 
       - name: Siapkan File APK

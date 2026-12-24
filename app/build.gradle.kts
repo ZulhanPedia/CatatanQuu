@@ -8,12 +8,15 @@ android {
     namespace = "com.zulhanpedia.catatan.quu"
     compileSdk = 35
 
+    val ciVersionCode = System.getenv("APP_VERSION_CODE")?.toIntOrNull()
+    val ciVersionName = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() }
+
     defaultConfig {
         applicationId = "com.zulhanpedia.catatan.quu"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = ciVersionCode ?: 2
+        versionName = ciVersionName ?: "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

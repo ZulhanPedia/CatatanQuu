@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget_card"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="16dp">
 
     <!-- Header Widget -->
     <LinearLayout
@@ -15,6 +15,7 @@
         android:orientation="horizontal">
 
         <LinearLayout
+            android:id="@+id/layoutWidgetHeader"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -26,7 +27,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/app_name"
                 android:textColor="@color/brand_blue"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -37,6 +38,20 @@
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnWidgetEdit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_widget_chip"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:text="Edit"
+            android:textColor="@color/brand_blue"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/btnWidgetAdd"
@@ -51,85 +66,134 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Garis pembatas tipis -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:background="@color/stroke_subtle" />
+
     <!-- Kosong -->
     <LinearLayout
         android:id="@+id/layoutWidgetEmpty"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="12dp"
         android:layout_weight="1"
-        android:gravity="center_vertical"
+        android:gravity="center"
         android:orientation="vertical"
         android:visibility="visible">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Belum ada catatan. Ketuk + Catat untuk mulai."
+            android:gravity="center"
+            android:text="Belum ada catatan.\nKetuk + Catat untuk menulis langsung."
             android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- Catatan 1 -->
+    <!-- 1 Catatan Penuh agar terbaca jelas -->
     <LinearLayout
-        android:id="@+id/layoutWidgetNote1"
+        android:id="@+id/layoutWidgetNote"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
         android:orientation="vertical"
         android:visibility="gone">
 
         <TextView
-            android:id="@+id/tvWidgetNote1Title"
+            android:id="@+id/tvWidgetNoteTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:text=""
             android:textColor="@color/text_primary"
-            android:textSize="13sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tvWidgetNote1Meta"
+            android:id="@+id/tvWidgetNoteMeta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
+            android:layout_marginTop="2dp"
             android:text=""
-            android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
-    </LinearLayout>
-
-    <!-- Catatan 2 -->
-    <LinearLayout
-        android:id="@+id/layoutWidgetNote2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/tvWidgetNote2Title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text=""
-            android:textColor="@color/text_primary"
-            android:textSize="13sp"
+            android:textColor="@color/brand_blue"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tvWidgetNote2Meta"
+            android:id="@+id/tvWidgetNoteBody"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:lineSpacingExtra="4dp"
+            android:maxLines="24"
+            android:text=""
+            android:textColor="@color/text_primary"
+            android:textSize="13.5sp" />
+
+        <!-- Hint & Navigasi ganti judul -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text=""
-            android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Ketuk isi untuk edit cepat"
+                android:textColor="@color/text_secondary"
+                android:textSize="10.5sp" />
+
+            <LinearLayout
+                android:id="@+id/layoutWidgetPager"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/btnWidgetPrev"
+                    android:layout_width="28dp"
+                    android:layout_height="26dp"
+                    android:background="@drawable/bg_widget_chip"
+                    android:gravity="center"
+                    android:text="‹"
+                    android:textColor="@color/brand_blue"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvWidgetCounter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="8dp"
+                    android:text="1/1"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnWidgetNext"
+                    android:layout_width="28dp"
+                    android:layout_height="26dp"
+                    android:background="@drawable/bg_widget_chip"
+                    android:gravity="center"
+                    android:text="›"
+                    android:textColor="@color/brand_blue"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
 </LinearLayout>
