@@ -39,7 +39,10 @@ data class NoteEntity(
             if (items.isEmpty()) "Daftar centang kosong"
             else {
                 val done = items.count { it.checked }
-                val preview = items.take(2).joinToString(", ") { it.text }
+                val preview = items.take(2).joinToString(", ") { item ->
+                    val d = item.formattedDate()
+                    if (d != null) "$d: ${item.text}" else item.text
+                }
                 "$done/${items.size} selesai · $preview"
             }
         } else {

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CatatanQuu — Aplikasi Catatan Android</title>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f7fb; color: #0f172a; line-height: 1.6; }
+      .wrap { max-width: 720px; margin: 48px auto; padding: 32px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; }
+      .head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+      .logo { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; }
+      h1 { margin: 0; color: #1d4ed8; font-size: 26px; }
+      .sub { margin: 2px 0 0; color: #475569; font-size: 14px; }
+      ul { padding-left: 20px; color: #334155; }
+      .links { margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+      a { color: #2563eb; text-decoration: none; font-weight: 600; }
+      a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="head">
+        <img src="logo.png" alt="Logo CatatanQuu" class="logo" />
+        <div>
+          <h1>CatatanQuu</h1>
+          <p class="sub">Catat segalanya, rapi seketika.</p>
+        </div>
+      </div>
+      <p>
+        <strong>CatatanQuu</strong> adalah aplikasi catatan Android Native (<code>com.zulhanpedia.catatan.quu</code>) yang membantu Anda mencatat aktivitas, jadwal acara dengan tanggal per baris checklist, dan menyimpan cadangan pribadi langsung ke Google Drive Anda.
+      </p>
+      <ul>
+        <li>Penyimpanan lokal cepat dengan Room SQLite (offline-first).</li>
+        <li>Tanggal wajib per catatan dan per baris checklist (jadwal acara).</li>
+        <li>Kategori berwarna, pin catatan, pencarian, dan filter bulan/tahun.</li>
+        <li>Kunci aplikasi menggunakan PIN dan biometrik (sidik jari).</li>
+        <li>Backup &amp; Restore 1-klik ke ruang tersembunyi Google Drive (<code>appDataFolder</code>).</li>
+        <li>Widget Home Screen responsif dengan tombol cepat <strong>+ Catat</strong>.</li>
+      </ul>
+      <div class="links">
+        <a href="https://github.com/ZulhanPedia/CatatanQuu/releases">Unduh APK Terbaru</a>
+        <a href="privacy.html">Kebijakan Privasi (Privacy Policy)</a>
+        <a href="terms.html">Ketentuan Layanan (Terms of Service)</a>
+      </div>
+    </main>
+  </body>
+</html>

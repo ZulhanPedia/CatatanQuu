@@ -85,7 +85,13 @@ class NoteEditorActivity : AppCompatActivity() {
     }
 
     private fun setupChecklist() {
-        checklistAdapter = ChecklistAdapter(checklistItems)
+        checklistAdapter = ChecklistAdapter(checklistItems) {
+            val d = binding.etDay.text.toString().toIntOrNull() ?: DateHelper.todayTriple().first
+            val mIdx = DateHelper.MONTHS_ID.indexOf(binding.actvMonth.text.toString())
+            val m = if (mIdx >= 0) mIdx + 1 else DateHelper.todayTriple().second
+            val y = binding.etYear.text.toString().toIntOrNull() ?: DateHelper.todayTriple().third
+            Triple(d, m, y)
+        }
         binding.rvChecklist.layoutManager = LinearLayoutManager(this)
         binding.rvChecklist.adapter = checklistAdapter
     }

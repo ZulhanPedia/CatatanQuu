@@ -21,7 +21,12 @@ object ShareHelper {
         if (note.isChecklist) {
             note.getChecklistItems().forEach { item ->
                 val mark = if (item.checked) "[x]" else "[ ]"
-                sb.appendLine("$mark ${item.text}")
+                val d = item.formattedDate()
+                if (d != null) {
+                    sb.appendLine("$mark $d — ${item.text}")
+                } else {
+                    sb.appendLine("$mark ${item.text}")
+                }
             }
         } else {
             sb.appendLine(note.content)

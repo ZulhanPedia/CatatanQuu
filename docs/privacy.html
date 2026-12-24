@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kebijakan Privasi — CatatanQuu</title>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f7fb; color: #0f172a; line-height: 1.7; }
+      .wrap { max-width: 720px; margin: 48px auto; padding: 32px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; }
+      h1 { margin-top: 0; color: #1d4ed8; font-size: 24px; }
+      h2 { font-size: 17px; margin-top: 24px; color: #0f172a; }
+      p, li { font-size: 14px; color: #334155; }
+      a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>Kebijakan Privasi CatatanQuu</h1>
+      <p>Terakhir diperbarui: Desember 2026</p>
+
+      <h2>1. Data yang Disimpan</h2>
+      <p>
+        Semua catatan, daftar checklist, kategori, dan pengaturan Anda disimpan secara lokal di perangkat Anda menggunakan database Room (SQLite). Pengembang <strong>CatatanQuu</strong> tidak memiliki server eksternal dan tidak mengumpulkan atau menjual data pribadi Anda.
+      </p>
+
+      <h2>2. Penggunaan Google Drive API (drive.appdata)</h2>
+      <p>
+        Jika Anda secara sadar menautkan akun Google untuk fitur <strong>Backup &amp; Restore</strong>, CatatanQuu hanya meminta izin terbatas:
+      </p>
+      <ul>
+        <li><code>https://www.googleapis.com/auth/drive.appdata</code></li>
+      </ul>
+      <p>
+        Izin ini hanya digunakan untuk membuat, memperbarui, dan membaca satu file cadangan bernama <code>catatanquu_backup.json</code> di ruang tersembunyi <strong>appDataFolder</strong> milik akun Google Drive Anda sendiri. Aplikasi tidak dapat membaca, mengubah, atau menghapus file lain di Google Drive Anda.
+      </p>
+
+      <h2>3. Keamanan &amp; Penghapusan Data</h2>
+      <p>
+        Anda dapat memutus koneksi akun Google kapan saja dari menu <strong>Pengaturan</strong> di dalam aplikasi, serta menghapus file cadangan melalui pengaturan Google Drive Anda. Aplikasi juga menyediakan opsi kunci PIN dan biometrik lokal.
+      </p>
+
+      <h2>4. Kontak</h2>
+      <p>
+        Jika ada pertanyaan mengenai kebijakan privasi ini, hubungi pengembang melalui repositori resmi:
+        <a href="https://github.com/ZulhanPedia/CatatanQuu">github.com/ZulhanPedia/CatatanQuu</a>.
+      </p>
+
+      <p style="margin-top: 28px;"><a href="index.html">← Kembali ke Beranda CatatanQuu</a></p>
+    </main>
+  </body>
+</html>
