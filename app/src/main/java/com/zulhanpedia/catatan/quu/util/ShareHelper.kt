@@ -12,11 +12,7 @@ object ShareHelper {
     fun buildShareText(note: NoteEntity): String {
         val sb = StringBuilder()
         sb.appendLine(note.title)
-        sb.appendLine("Tanggal: ${DateHelper.formatFull(note.day, note.month, note.year)}")
-        sb.appendLine("Kategori: ${note.category}")
-        if (note.tags.isNotBlank()) {
-            sb.appendLine("Tag: ${note.tags}")
-        }
+        sb.appendLine(DateHelper.formatFull(note.day, note.month, note.year))
         sb.appendLine("------------------------")
         if (note.isChecklist) {
             note.getChecklistItems().forEach { item ->

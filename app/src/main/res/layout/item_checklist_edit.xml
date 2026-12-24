@@ -37,7 +37,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
-            android:hint="Contoh: gedung expo / mantenan..."
+            android:hint="Tulis kegiatan..."
             android:inputType="textCapSentences"
             android:paddingTop="2dp"
             android:textColor="@color/text_primary"

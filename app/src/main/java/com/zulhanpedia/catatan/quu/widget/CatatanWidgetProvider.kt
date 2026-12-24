@@ -73,7 +73,7 @@ class CatatanWidgetProvider : AppWidgetProvider() {
                         views.setTextViewText(R.id.tvWidgetNote1Title, pinPrefix1 + first.title)
                         views.setTextViewText(
                             R.id.tvWidgetNote1Meta,
-                            "${first.category} · ${DateHelper.formatShort(first.day, first.month, first.year)}"
+                            DateHelper.formatShort(first.day, first.month, first.year)
                         )
                         views.setOnClickPendingIntent(
                             R.id.layoutWidgetNote1,
@@ -87,7 +87,7 @@ class CatatanWidgetProvider : AppWidgetProvider() {
                             views.setTextViewText(R.id.tvWidgetNote2Title, pinPrefix2 + second.title)
                             views.setTextViewText(
                                 R.id.tvWidgetNote2Meta,
-                                "${second.category} · ${DateHelper.formatShort(second.day, second.month, second.year)}"
+                                DateHelper.formatShort(second.day, second.month, second.year)
                             )
                             views.setOnClickPendingIntent(
                                 R.id.layoutWidgetNote2,

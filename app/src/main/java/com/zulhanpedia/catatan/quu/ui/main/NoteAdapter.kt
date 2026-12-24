@@ -24,7 +24,7 @@ class NoteAdapter(
         fun bind(note: NoteEntity) {
             binding.tvTitle.text = note.title
             binding.tvSummary.text = note.getSummaryText()
-            binding.tvMeta.text = "${note.category} · ${DateHelper.formatShort(note.day, note.month, note.year)}"
+            binding.tvMeta.text = DateHelper.formatShort(note.day, note.month, note.year)
 
             val color = try {
                 Color.parseColor(note.colorHex)

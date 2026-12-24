@@ -56,7 +56,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Mode Gelap (Dark Mode)" />
+                android:text="Mode Gelap" />
         </LinearLayout>
 
         <!-- Keamanan -->
@@ -71,7 +71,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Keamanan Aplikasi"
+                android:text="Keamanan"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -81,13 +81,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Kunci Aplikasi dengan PIN" />
+                android:text="Kunci dengan PIN" />
 
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/switchBiometric"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Izinkan Sidik Jari (Biometrik)" />
+                android:text="Buka dengan Sidik Jari" />
 
             <Button
                 android:id="@+id/btnChangePin"
@@ -95,10 +95,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Ubah / Atur PIN" />
+                android:text="Atur PIN" />
         </LinearLayout>
 
-        <!-- Backup Google Drive -->
+        <!-- Cadangkan ke Google Drive -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -110,7 +110,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Backup &amp; Restore Google Drive"
+                android:text="Cadangkan ke Google Drive"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -120,7 +120,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Belum ada akun Google terhubung"
+                android:text="Belum terhubung ke akun Google"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -129,7 +129,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Backup terakhir: Belum pernah"
+                android:text="Terakhir dicadangkan: Belum pernah"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -139,7 +139,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Kaitkan Akun Google" />
+                android:text="Hubungkan Akun Google" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -154,7 +154,7 @@
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:enabled="false"
-                    android:text="Backup Sekarang" />
+                    android:text="Cadangkan" />
 
                 <Button
                     android:id="@+id/btnRestoreNow"
@@ -164,7 +164,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:enabled="false"
-                    android:text="Restore Data" />
+                    android:text="Pulihkan" />
             </LinearLayout>
         </LinearLayout>
 
@@ -190,7 +190,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Versi saat ini: v1.0.0"
+                android:text="Versi: v1.0.0"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -200,7 +200,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Cek Update" />
+                android:text="Cek Pembaruan" />
         </LinearLayout>
 
     </LinearLayout>

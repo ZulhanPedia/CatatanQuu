@@ -41,10 +41,10 @@ class SettingsActivity : AppCompatActivity() {
             prefs.googleAccountEmail = account.email
             refreshDriveUi()
             Toast.makeText(this, "Akun Google terhubung: ${account.email}", Toast.LENGTH_SHORT).show()
-        } catch (e: ApiException) {
+        } catch (_: ApiException) {
             Toast.makeText(
                 this,
-                "Gagal masuk Google (kode ${e.statusCode}). Pastikan SHA-1 terdaftar di Google Cloud Console.",
+                "Gagal menghubungkan akun Google. Silakan coba lagi.",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -172,9 +172,9 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.btnRestoreNow.setOnClickListener {
             AlertDialog.Builder(this)
-                .setTitle("Pulihkan Data dari Drive")
-                .setMessage("Data catatan lokal saat ini akan diganti dengan backup dari Google Drive. Lanjutkan?")
-                .setPositiveButton("Restore") { _, _ ->
+                .setTitle("Pulihkan dari Google Drive")
+                .setMessage("Catatan di HP saat ini akan diganti dengan cadangan dari Google Drive. Lanjutkan?")
+                .setPositiveButton("Pulihkan") { _, _ ->
                     setDriveBusy(true)
                     lifecycleScope.launch {
                         val (restoredNotes, res) = GoogleDriveBackupHelper.restoreBackup(this@SettingsActivity)
@@ -204,18 +204,18 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvGoogleAccount.text = if (connected) {
             "Terhubung: ${account?.email ?: prefs.googleAccountEmail}"
         } else {
-            "Belum ada akun Google terhubung"
+            "Belum terhubung ke akun Google"
         }
-        binding.btnLinkGoogle.text = if (connected) "Putus Akun Google" else "Kaitkan Akun Google"
+        binding.btnLinkGoogle.text = if (connected) "Putuskan Akun" else "Hubungkan Akun Google"
         binding.btnBackupNow.isEnabled = connected
         binding.btnRestoreNow.isEnabled = connected
-        binding.tvLastBackup.text = "Backup terakhir: ${prefs.lastBackupTime}"
+        binding.tvLastBackup.text = "Terakhir dicadangkan: ${prefs.lastBackupTime}"
     }
 
     private fun setDriveBusy(busy: Boolean) {
         binding.btnBackupNow.isEnabled = !busy && GoogleDriveBackupHelper.getSignedInAccount(this) != null
         binding.btnRestoreNow.isEnabled = !busy && GoogleDriveBackupHelper.getSignedInAccount(this) != null
-        binding.btnBackupNow.text = if (busy) "Memproses..." else "Backup Sekarang"
+        binding.btnBackupNow.text = if (busy) "Memproses..." else "Cadangkan"
     }
 
     private fun setupUpdateControl() {
@@ -225,19 +225,19 @@ class SettingsActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 val info = GitHubUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME)
                 binding.btnCheckUpdate.isEnabled = true
-                binding.btnCheckUpdate.text = "Cek Update"
+                binding.btnCheckUpdate.text = "Cek Pembaruan"
 
                 if (info == null) {
                     Toast.makeText(
                         this@SettingsActivity,
-                        "Belum ada rilis di GitHub atau koneksi terputus.",
+                        "Tidak ada pembaruan atau sedang offline.",
                         Toast.LENGTH_SHORT
                     ).show()
                 } else if (info.isUpdateAvailable) {
                     AlertDialog.Builder(this@SettingsActivity)
-                        .setTitle("Update Tersedia (${info.latestTag})")
+                        .setTitle("Pembaruan Tersedia (${info.latestTag})")
                         .setMessage(info.changelog)
-                        .setPositiveButton("Update / Unduh") { _, _ ->
+                        .setPositiveButton("Unduh") { _, _ ->
                             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)))
                         }
                         .setNegativeButton("Nanti", null)
@@ -245,7 +245,7 @@ class SettingsActivity : AppCompatActivity() {
                 } else {
                     Toast.makeText(
                         this@SettingsActivity,
-                        "CatatanQuu sudah versi terbaru (v${BuildConfig.VERSION_NAME}).",
+                        "Aplikasi sudah versi terbaru.",
                         Toast.LENGTH_SHORT
                     ).show()
                 }

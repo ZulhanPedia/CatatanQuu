@@ -13,10 +13,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.chip.Chip
 import com.zulhanpedia.catatan.quu.BuildConfig
 import com.zulhanpedia.catatan.quu.data.local.CatatanDatabase
-import com.zulhanpedia.catatan.quu.data.model.CategoryCatalog
 import com.zulhanpedia.catatan.quu.data.prefs.AppPrefs
 import com.zulhanpedia.catatan.quu.data.update.GitHubUpdateChecker
 import com.zulhanpedia.catatan.quu.databinding.ActivityMainBinding
@@ -65,7 +63,6 @@ class MainActivity : AppCompatActivity() {
         prefs = AppPrefs(this)
 
         setupRecyclerView()
-        setupCategoryChips()
         setupMonthSpinner()
         observeYearsSpinner()
         setupSearch()
@@ -113,23 +110,6 @@ class MainActivity : AppCompatActivity() {
         )
         binding.rvNotes.layoutManager = LinearLayoutManager(this)
         binding.rvNotes.adapter = adapter
-    }
-
-    private fun setupCategoryChips() {
-        val categories = listOf("Semua") + CategoryCatalog.ALL.map { it.name }
-        binding.chipGroupFilter.removeAllViews()
-        categories.forEach { name ->
-            val chip = Chip(this).apply {
-                text = name
-                isCheckable = true
-                isChecked = name == currentCategory
-                setOnClickListener {
-                    currentCategory = name
-                    observeNotes()
-                }
-            }
-            binding.chipGroupFilter.addView(chip)
-        }
     }
 
     private fun setupMonthSpinner() {
@@ -213,9 +193,9 @@ class MainActivity : AppCompatActivity() {
             val info = GitHubUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME) ?: return@launch
             if (info.isUpdateAvailable && !isFinishing) {
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Update Baru Tersedia (${info.latestTag})")
+                    .setTitle("Pembaruan Tersedia (${info.latestTag})")
                     .setMessage(info.changelog)
-                    .setPositiveButton("Update / Unduh") { _, _ ->
+                    .setPositiveButton("Unduh") { _, _ ->
                         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)))
                     }
                     .setNegativeButton("Nanti", null)
