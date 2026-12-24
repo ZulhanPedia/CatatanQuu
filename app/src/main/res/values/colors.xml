@@ -3,6 +3,7 @@
     <color name="brand_blue">#2563EB</color>
     <color name="brand_blue_dark">#1D4ED8</color>
     <color name="brand_blue_soft">#EFF6FF</color>
+    <color name="launcher_bg">#DCEBFF</color>
     <color name="bg_canvas">#F4F7FB</color>
     <color name="surface_card">#FFFFFF</color>
     <color name="stroke_subtle">#E2E8F0</color>

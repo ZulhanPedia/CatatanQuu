@@ -1,7 +1,5 @@
 package com.zulhanpedia.catatan.quu.ui.settings
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.EditText
@@ -13,13 +11,11 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
-import com.zulhanpedia.catatan.quu.BuildConfig
 import com.zulhanpedia.catatan.quu.R
 import com.zulhanpedia.catatan.quu.data.backup.BackupResult
 import com.zulhanpedia.catatan.quu.data.backup.GoogleDriveBackupHelper
 import com.zulhanpedia.catatan.quu.data.local.CatatanDatabase
 import com.zulhanpedia.catatan.quu.data.prefs.AppPrefs
-import com.zulhanpedia.catatan.quu.data.update.GitHubUpdateChecker
 import com.zulhanpedia.catatan.quu.databinding.ActivitySettingsBinding
 import com.zulhanpedia.catatan.quu.util.BiometricHelper
 import com.zulhanpedia.catatan.quu.util.DateHelper
@@ -59,12 +55,10 @@ class SettingsActivity : AppCompatActivity() {
         db = CatatanDatabase.getInstance(this)
 
         binding.btnBack.setOnClickListener { finish() }
-        binding.tvAppVersion.text = "Versi saat ini: v${BuildConfig.VERSION_NAME}"
 
         setupThemeToggle()
         setupSecurityControls()
         setupDriveBackupControls()
-        setupUpdateControl()
     }
 
     private fun setupThemeToggle() {
@@ -216,40 +210,5 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnBackupNow.isEnabled = !busy && GoogleDriveBackupHelper.getSignedInAccount(this) != null
         binding.btnRestoreNow.isEnabled = !busy && GoogleDriveBackupHelper.getSignedInAccount(this) != null
         binding.btnBackupNow.text = if (busy) "Memproses..." else "Cadangkan"
-    }
-
-    private fun setupUpdateControl() {
-        binding.btnCheckUpdate.setOnClickListener {
-            binding.btnCheckUpdate.isEnabled = false
-            binding.btnCheckUpdate.text = "Memeriksa..."
-            lifecycleScope.launch {
-                val info = GitHubUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME)
-                binding.btnCheckUpdate.isEnabled = true
-                binding.btnCheckUpdate.text = "Cek Pembaruan"
-
-                if (info == null) {
-                    Toast.makeText(
-                        this@SettingsActivity,
-                        "Tidak ada pembaruan atau sedang offline.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                } else if (info.isUpdateAvailable) {
-                    AlertDialog.Builder(this@SettingsActivity)
-                        .setTitle("Pembaruan Tersedia (${info.latestTag})")
-                        .setMessage(info.changelog)
-                        .setPositiveButton("Unduh") { _, _ ->
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)))
-                        }
-                        .setNegativeButton("Nanti", null)
-                        .show()
-                } else {
-                    Toast.makeText(
-                        this@SettingsActivity,
-                        "Aplikasi sudah versi terbaru.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-        }
     }
 }

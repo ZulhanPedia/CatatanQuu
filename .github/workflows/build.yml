@@ -56,9 +56,11 @@ jobs:
           else
             VER_NAME="1.1.${{ github.run_number }}"
           fi
+          TAG_NAME="v$VER_NAME"
           echo "code=$BASE_CODE" >> "$GITHUB_OUTPUT"
           echo "name=$VER_NAME" >> "$GITHUB_OUTPUT"
-          echo "Membangun CatatanQuu v$VER_NAME (versionCode=$BASE_CODE)"
+          echo "tag=$TAG_NAME" >> "$GITHUB_OUTPUT"
+          echo "Membangun CatatanQuu $TAG_NAME (versionCode=$BASE_CODE)"
 
       - name: Build Signed Release APK (Keystore Permanen)
         if: steps.keystore.outputs.has_keystore == 'true'
@@ -78,7 +80,7 @@ jobs:
           APP_VERSION_NAME: ${{ steps.version.outputs.name }}
         run: gradle assembleDebug --stacktrace
 
-      - name: Siapkan File APK
+      - name: Siapkan File APK & Log Pembaruan
         run: |
           mkdir -p dist
           if [ "${{ steps.keystore.outputs.has_keystore }}" = "true" ]; then
@@ -86,6 +88,13 @@ jobs:
           else
             cp app/build/outputs/apk/debug/app-debug.apk dist/CatatanQuu.apk
           fi
+          COMMIT_MSG="$(git log -1 --pretty=%B)"
+          {
+            echo "CatatanQuu ${{ steps.version.outputs.tag }}"
+            echo ""
+            echo "Detail Pembaruan:"
+            echo "$COMMIT_MSG"
+          } > dist/changelog.txt
 
       - name: Hapus Keystore sementara dari runner
         if: always()
@@ -98,9 +107,13 @@ jobs:
           path: dist/CatatanQuu.apk
           retention-days: 30
 
-      - name: Publish GitHub Release (saat push tag v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release (Otomatis agar deteksi update aktif)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: CatatanQuu ${{ steps.version.outputs.tag }}
+          body_path: dist/changelog.txt
           files: dist/CatatanQuu.apk
-          generate_release_notes: true
+          make_latest: 'true'
+          generate_release_notes: false

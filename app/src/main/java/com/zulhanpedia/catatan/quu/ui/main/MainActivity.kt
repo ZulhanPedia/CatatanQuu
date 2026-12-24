@@ -192,14 +192,33 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val info = GitHubUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME) ?: return@launch
             if (info.isUpdateAvailable && !isFinishing) {
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Pembaruan Tersedia (${info.latestTag})")
-                    .setMessage(info.changelog)
-                    .setPositiveButton("Unduh") { _, _ ->
-                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)))
-                    }
-                    .setNegativeButton("Nanti", null)
-                    .show()
+                binding.tvUpdateTitle.text = "Pembaruan tersedia · ${info.latestTag}"
+                val preview = info.changelog
+                    .replace(Regex("\\s+"), " ")
+                    .trim()
+                    .ifEmpty { "Ketuk Detail untuk melihat perubahan terbaru." }
+                binding.tvUpdatePreview.text = preview
+                binding.cardUpdateBanner.visibility = View.VISIBLE
+
+                val openDetail: () -> Unit = {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Pembaruan ${info.latestTag}")
+                        .setMessage(info.changelog.ifBlank { "Perbaikan dan peningkatan aplikasi." })
+                        .setPositiveButton("Perbarui Sekarang") { _, _ ->
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)))
+                        }
+                        .setNegativeButton("Nanti", null)
+                        .show()
+                }
+
+                binding.cardUpdateBanner.setOnClickListener { openDetail() }
+                binding.btnUpdateDetail.setOnClickListener { openDetail() }
+                binding.btnUpdateNow.setOnClickListener {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)))
+                }
+                binding.btnUpdateDismiss.setOnClickListener {
+                    binding.cardUpdateBanner.visibility = View.GONE
+                }
             }
         }
     }
