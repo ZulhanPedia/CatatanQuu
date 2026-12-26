@@ -7,7 +7,6 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
@@ -56,19 +55,8 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.btnBack.setOnClickListener { finish() }
 
-        setupThemeToggle()
         setupSecurityControls()
         setupDriveBackupControls()
-    }
-
-    private fun setupThemeToggle() {
-        binding.switchDarkMode.isChecked = prefs.isDarkMode
-        binding.switchDarkMode.setOnCheckedChangeListener { _, isChecked ->
-            prefs.isDarkMode = isChecked
-            AppCompatDelegate.setDefaultNightMode(
-                if (isChecked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-            )
-        }
     }
 
     private fun setupSecurityControls() {

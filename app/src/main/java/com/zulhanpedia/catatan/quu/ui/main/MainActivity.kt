@@ -41,14 +41,16 @@ class MainActivity : AppCompatActivity() {
     private var currentMonth: Int = 0 // 0 = semua
     private var currentYear: Int = 0 // 0 = semua
     private var isUnlockedThisSession = false
-    private var hasCheckedUpdate = false
+    private var lastUpdateCheckAt = 0L
+    private var isCheckingUpdate = false
+    private var dismissedUpdateTag: String? = null
 
     private val lockLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == RESULT_OK) {
             isUnlockedThisSession = true
-            checkUpdateOnce()
+            checkForUpdatesIfNeeded(force = true)
         } else {
             finish()
         }
@@ -73,7 +75,14 @@ class MainActivity : AppCompatActivity() {
             lockLauncher.launch(Intent(this, LockActivity::class.java))
         } else {
             isUnlockedThisSession = true
-            checkUpdateOnce()
+            checkForUpdatesIfNeeded(force = true)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (isUnlockedThisSession) {
+            checkForUpdatesIfNeeded(force = false)
         }
     }
 
@@ -186,39 +195,51 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun checkUpdateOnce() {
-        if (hasCheckedUpdate) return
-        hasCheckedUpdate = true
+    private fun checkForUpdatesIfNeeded(force: Boolean) {
+        if (isCheckingUpdate) return
+        val now = System.currentTimeMillis()
+        // Cek ulang tiap 2 menit saat aplikasi kembali dibuka dari background
+        if (!force && (now - lastUpdateCheckAt) < 120_000L) return
+
+        isCheckingUpdate = true
         lifecycleScope.launch {
-            val info = GitHubUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME) ?: return@launch
-            if (info.isUpdateAvailable && !isFinishing) {
-                binding.tvUpdateTitle.text = "Pembaruan tersedia · ${info.latestTag}"
-                val preview = info.changelog
-                    .replace(Regex("\\s+"), " ")
-                    .trim()
-                    .ifEmpty { "Ketuk Detail untuk melihat perubahan terbaru." }
-                binding.tvUpdatePreview.text = preview
-                binding.cardUpdateBanner.visibility = View.VISIBLE
+            try {
+                val info = GitHubUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME)
+                if (info != null) {
+                    lastUpdateCheckAt = System.currentTimeMillis()
+                }
+                if (info != null && info.isUpdateAvailable && info.latestTag != dismissedUpdateTag && !isFinishing) {
+                    binding.tvUpdateTitle.text = "Pembaruan tersedia · ${info.latestTag}"
+                    val preview = info.changelog
+                        .replace(Regex("\\s+"), " ")
+                        .trim()
+                        .ifEmpty { "Ketuk Detail untuk melihat perubahan terbaru." }
+                    binding.tvUpdatePreview.text = preview
+                    binding.cardUpdateBanner.visibility = View.VISIBLE
 
-                val openDetail: () -> Unit = {
-                    AlertDialog.Builder(this@MainActivity)
-                        .setTitle("Pembaruan ${info.latestTag}")
-                        .setMessage(info.changelog.ifBlank { "Perbaikan dan peningkatan aplikasi." })
-                        .setPositiveButton("Perbarui Sekarang") { _, _ ->
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)))
-                        }
-                        .setNegativeButton("Nanti", null)
-                        .show()
-                }
+                    val openDetail: () -> Unit = {
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle("Pembaruan ${info.latestTag}")
+                            .setMessage(info.changelog.ifBlank { "Perbaikan dan peningkatan aplikasi." })
+                            .setPositiveButton("Perbarui Sekarang") { _, _ ->
+                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)))
+                            }
+                            .setNegativeButton("Nanti", null)
+                            .show()
+                    }
 
-                binding.cardUpdateBanner.setOnClickListener { openDetail() }
-                binding.btnUpdateDetail.setOnClickListener { openDetail() }
-                binding.btnUpdateNow.setOnClickListener {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)))
+                    binding.cardUpdateBanner.setOnClickListener { openDetail() }
+                    binding.btnUpdateDetail.setOnClickListener { openDetail() }
+                    binding.btnUpdateNow.setOnClickListener {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)))
+                    }
+                    binding.btnUpdateDismiss.setOnClickListener {
+                        dismissedUpdateTag = info.latestTag
+                        binding.cardUpdateBanner.visibility = View.GONE
+                    }
                 }
-                binding.btnUpdateDismiss.setOnClickListener {
-                    binding.cardUpdateBanner.visibility = View.GONE
-                }
+            } finally {
+                isCheckingUpdate = false
             }
         }
     }

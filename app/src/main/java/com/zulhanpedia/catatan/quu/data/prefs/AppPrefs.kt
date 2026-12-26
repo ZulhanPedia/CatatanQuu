@@ -6,10 +6,6 @@ import java.security.MessageDigest
 class AppPrefs(context: Context) {
     private val prefs = context.getSharedPreferences("catatanquu_prefs", Context.MODE_PRIVATE)
 
-    var isDarkMode: Boolean
-        get() = prefs.getBoolean(KEY_DARK_MODE, false)
-        set(value) = prefs.edit().putBoolean(KEY_DARK_MODE, value).apply()
-
     var isAppLockEnabled: Boolean
         get() = prefs.getBoolean(KEY_LOCK_ENABLED, false)
         set(value) = prefs.edit().putBoolean(KEY_LOCK_ENABLED, value).apply()
@@ -55,7 +51,6 @@ class AppPrefs(context: Context) {
     }
 
     companion object {
-        private const val KEY_DARK_MODE = "dark_mode"
         private const val KEY_LOCK_ENABLED = "lock_enabled"
         private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
         private const val KEY_PIN_HASH = "pin_hash"
