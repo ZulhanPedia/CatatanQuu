@@ -37,13 +37,15 @@ class ChecklistAdapter(
         binding.cbDone.setOnCheckedChangeListener(null)
 
         binding.cbDone.isChecked = item.checked
-        binding.etItemText.setText(item.text)
+        if (binding.etItemText.text.toString() != item.text) {
+            binding.etItemText.setText(item.text)
+        }
         binding.btnItemDate.text = item.formattedDate() ?: "Atur tanggal"
         applyStrike(binding.etItemText, binding.btnItemDate, item.checked)
 
         binding.btnItemDate.setOnClickListener {
             val pos = holder.bindingAdapterPosition
-            if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
+            if (pos == RecyclerView.NO_POSITION || pos !in items.indices) return@setOnClickListener
             val current = items[pos]
             val fallback = defaultDateProvider()
             val curDay = current.day ?: fallback.first
@@ -51,15 +53,18 @@ class ChecklistAdapter(
             val curYear = current.year ?: fallback.third
 
             DatePickerDialog(binding.root.context, { _, y, mZero, d ->
-                val updated = items[pos].copy(day = d, month = mZero + 1, year = y)
-                items[pos] = updated
-                binding.btnItemDate.text = updated.formattedDate() ?: "Atur tanggal"
+                val activePos = holder.bindingAdapterPosition
+                if (activePos != RecyclerView.NO_POSITION && activePos in items.indices) {
+                    val updated = items[activePos].copy(day = d, month = mZero + 1, year = y)
+                    items[activePos] = updated
+                    binding.btnItemDate.text = updated.formattedDate() ?: "Atur tanggal"
+                }
             }, curYear, curMonthZero, curDay).show()
         }
 
         binding.cbDone.setOnCheckedChangeListener { _, isChecked ->
             val pos = holder.bindingAdapterPosition
-            if (pos != RecyclerView.NO_POSITION) {
+            if (pos != RecyclerView.NO_POSITION && pos in items.indices) {
                 items[pos] = items[pos].copy(checked = isChecked)
                 applyStrike(binding.etItemText, binding.btnItemDate, isChecked)
             }
@@ -70,7 +75,7 @@ class ChecklistAdapter(
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val pos = holder.bindingAdapterPosition
-                if (pos != RecyclerView.NO_POSITION) {
+                if (pos != RecyclerView.NO_POSITION && pos in items.indices) {
                     items[pos] = items[pos].copy(text = s?.toString() ?: "")
                 }
             }
@@ -80,20 +85,26 @@ class ChecklistAdapter(
 
         binding.btnRemoveItem.setOnClickListener {
             val pos = holder.bindingAdapterPosition
-            if (pos != RecyclerView.NO_POSITION) {
+            if (pos != RecyclerView.NO_POSITION && pos in items.indices) {
+                // Lepas listener & fokus terlebih dulu agar baris kosong/aktif tidak tertahan
+                holder.watcher?.let { w -> binding.etItemText.removeTextChangedListener(w) }
+                holder.watcher = null
+                binding.cbDone.setOnCheckedChangeListener(null)
+                binding.etItemText.clearFocus()
                 items.removeAt(pos)
-                notifyItemRemoved(pos)
-                notifyItemRangeChanged(pos, items.size - pos)
+                notifyDataSetChanged()
             }
         }
     }
 
     override fun getItemCount(): Int = items.size
 
-    fun addEmptyItem() {
+    fun addEmptyItem(): Int {
         val (d, m, y) = defaultDateProvider()
         items.add(ChecklistItem(text = "", checked = false, day = d, month = m, year = y))
-        notifyItemInserted(items.size - 1)
+        val newIndex = items.size - 1
+        notifyDataSetChanged()
+        return newIndex
     }
 
     fun getCleanItems(): List<ChecklistItem> {

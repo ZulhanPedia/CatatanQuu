@@ -73,6 +73,7 @@ class WidgetQuickEditActivity : AppCompatActivity() {
     private fun setupChecklist() {
         checklistAdapter = ChecklistAdapter(checklistItems) { currentDate() }
         binding.rvOverlayChecklist.layoutManager = LinearLayoutManager(this)
+        binding.rvOverlayChecklist.itemAnimator = null
         binding.rvOverlayChecklist.adapter = checklistAdapter
     }
 
@@ -126,7 +127,12 @@ class WidgetQuickEditActivity : AppCompatActivity() {
         }
 
         binding.btnOverlayAddItem.setOnClickListener {
-            checklistAdapter.addEmptyItem()
+            val newIndex = checklistAdapter.addEmptyItem()
+            binding.rvOverlayChecklist.post {
+                if (newIndex >= 0 && newIndex < checklistItems.size) {
+                    binding.rvOverlayChecklist.scrollToPosition(newIndex)
+                }
+            }
         }
 
         binding.btnOverlaySave.setOnClickListener { saveQuickNote() }

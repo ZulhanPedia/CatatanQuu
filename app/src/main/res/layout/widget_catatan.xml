@@ -132,7 +132,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:lineSpacingExtra="4dp"
-            android:maxLines="24"
+            android:maxLines="60"
             android:text=""
             android:textColor="@color/text_primary"
             android:textSize="13.5sp" />

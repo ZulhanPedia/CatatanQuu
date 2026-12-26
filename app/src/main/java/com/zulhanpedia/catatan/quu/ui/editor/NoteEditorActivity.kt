@@ -71,6 +71,7 @@ class NoteEditorActivity : AppCompatActivity() {
             currentNoteDate()
         }
         binding.rvChecklist.layoutManager = LinearLayoutManager(this)
+        binding.rvChecklist.itemAnimator = null
         binding.rvChecklist.adapter = checklistAdapter
     }
 
@@ -115,6 +116,9 @@ class NoteEditorActivity : AppCompatActivity() {
 
         binding.btnAddChecklistItem.setOnClickListener {
             checklistAdapter.addEmptyItem()
+            binding.noteEditorScroll.post {
+                binding.noteEditorScroll.fullScroll(View.FOCUS_DOWN)
+            }
         }
 
         binding.btnTogglePin.setOnClickListener {
